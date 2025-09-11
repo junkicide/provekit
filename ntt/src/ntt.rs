@@ -61,7 +61,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.par_iter_mut().zip(odds).for_each(|(even, odd)| {
-                     (*even, *odd) = butterfly_old(even, odd, omega)
+                     (*even, *odd) = butterfly(even, odd, omega)
                         });
                 });
             pairs_in_group /= 2;
@@ -80,7 +80,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                     (*even, *odd) = butterfly_old(even, odd, omega)    
+                     (*even, *odd) = butterfly(even, odd, omega)    
                     });
                 });
             pairs_in_group /= 2;
@@ -111,7 +111,7 @@ fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) 
             let omega = reverse_ordered_roots[twiddle];
             let (evens, odds) = group.split_at_mut(pairs_in_group);
             evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                (*even, *odd) = butterfly_old(even, odd, omega)
+                (*even, *odd) = butterfly(even, odd, omega)
             });
         }
         pairs_in_group /= 2;
@@ -236,7 +236,7 @@ pub fn intt_nr(reverse_ordered_roots: &[Fr], input: &mut NTT<Fr>) {
             let factor = Fr::ONE / Fr::from(n as u64);
 
             for i in input.0.iter_mut() {
-                *i = scalar_mul_fr(*i, factor);
+                *i *= factor;
             }
         }
     }
