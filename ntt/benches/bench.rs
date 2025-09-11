@@ -27,10 +27,10 @@ fn compare_ntt(c: &mut Criterion) {
 
     let mut v = Vec::with_capacity(vec_size);
     for x in v.iter_mut() {
-    *x = u64_4_gen();
+    *x = Fr::new(BigInt(u64_4_gen()));
     }
     let mut group = c.benchmark_group("ntt-nr");
-    group.bench_function("ark-ff", |b| b.iter(|| ntt_nr(&roots, NTT::new(v).unwrap())));
+    group.bench_function("ark-ff", |b| b.iter(|| ntt_nr(&roots, NTT::new(v))));
     group.bench_function("block-multiplier", |b| b.iter(|| ntt_nr_old(&roots, NTT::new(v).unwrap())));
     group.finish();
 };
