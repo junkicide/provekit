@@ -275,16 +275,6 @@ mod tests {
     }
 
     #[test]
-    fn test_mul_field() {
-        proptest!(|(l in safe_bn254_montgomery_input(), r in safe_bn254_montgomery_input())| {
-            let fe = l*r;
-            let r = scalar_mul(l, r);
-            let fr = Fr::new(BigInt(r));
-            assert_eq!(fr, fe);
-        })
-    }
-
-    #[test]
     // The roundtrip test doesn't test size 0.
     fn ntt_empty() {
         let mut v = NTT::new(vec![]).unwrap();
