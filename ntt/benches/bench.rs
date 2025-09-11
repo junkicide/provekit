@@ -32,7 +32,7 @@ fn compare_ntt(c: &mut Criterion) {
     *x = Fr::new(BigInt(u64_4_gen()));
     }
 
-    let values = NTT::new(v).unwrap();
+    let mut values = NTT::new(v).unwrap();
     let roots = init_roots_reverse_ordered(values.len());
 
     
