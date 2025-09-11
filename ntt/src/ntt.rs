@@ -61,7 +61,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.par_iter_mut().zip(odds).for_each(|(even, odd)| {
-                     (*even, *odd) = butterfly(even, odd, omega)
+                     (*even, *odd) = butterfly_old(even, odd, omega)
                         });
                 });
             pairs_in_group /= 2;
@@ -80,7 +80,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                     (*even, *odd) = butterfly(even, odd, omega)    
+                     (*even, *odd) = butterfly_old(even, odd, omega)    
                     });
                 });
             pairs_in_group /= 2;
@@ -111,7 +111,7 @@ fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) 
             let omega = reverse_ordered_roots[twiddle];
             let (evens, odds) = group.split_at_mut(pairs_in_group);
             evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                (*even, *odd) = butterfly(even, odd, omega)
+                (*even, *odd) = butterfly_old(even, odd, omega)
             });
         }
         pairs_in_group /= 2;
@@ -123,11 +123,16 @@ fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) 
 // The Cooley-Tukey butterly operation
 // see Fig 3.1 in "Inside the FFT Blackbox"
 fn butterfly(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
-    let omega_times_odd = scalar_mul_fr(*odd, omega);
+    let omega_times_odd = scalar_mul_fr(omega, *odd);
     
     (*even + omega_times_odd, *even - omega_times_odd)
 }
 
+fn butterfly_old(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
+    let omega_times_odd = omega * *odd; 
+    
+    (*even + omega_times_odd, *even - omega_times_odd)
+}
 
 // uses the scalar multiplication operation in
 // block_multiplier to speed up multiplication between field elements
