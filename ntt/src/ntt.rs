@@ -80,7 +80,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                     (*even, *odd) = butterfly(even, odd, omega)    
+                     (*even, *odd) = butterfly_old(even, odd, omega)    
                     });
                 });
             pairs_in_group /= 2;
