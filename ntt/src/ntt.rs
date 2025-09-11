@@ -80,7 +80,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                     (*even, *odd) = butterfly_old(even, odd, omega)    
+                     (*even, *odd) = butterfly(even, odd, omega)    
                     });
                 });
             pairs_in_group /= 2;
@@ -111,7 +111,7 @@ fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) 
             let omega = reverse_ordered_roots[twiddle];
             let (evens, odds) = group.split_at_mut(pairs_in_group);
             evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                (*even, *odd) = butterfly_old(even, odd, omega)
+                (*even, *odd) = butterfly(even, odd, omega)
             });
         }
         pairs_in_group /= 2;
@@ -140,11 +140,11 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
     let left_raw: [u64; 4] = left.0.0;
     let right_raw: [u64; 4] = right.0.0;
 
-    // all size logic here
+    let r_inv = block_multiplier::constants::U64_R_INV;
 
     let product = scalar_mul(left_raw, right_raw);
 
-    Fr::new(BigInt(product))
+    Fr::new(BigInt(product)) * r_inv
 }
 
 
@@ -261,7 +261,7 @@ mod tests {
         let num2 = Fr::from(5u32);
         let prod1 = num1*num2;
         let prod2 = scalar_mul(scalar_mul(num1.0.0, num2.0.0), r_inv);
-        assert_eq!(prod1, Fr::new(BigInt(prod2)) );
+        assert_eq!(prod1, Fr::new(BigInt(prod2)) * r_inv );
     }
     
 
