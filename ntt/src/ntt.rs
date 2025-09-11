@@ -111,7 +111,7 @@ fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) 
             let omega = reverse_ordered_roots[twiddle];
             let (evens, odds) = group.split_at_mut(pairs_in_group);
             evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                (*even, *odd) = butterfly(even, odd, omega)
+                (*even, *odd) = butterfly_old(even, odd, omega)
             });
         }
         pairs_in_group /= 2;
