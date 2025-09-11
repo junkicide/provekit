@@ -281,9 +281,8 @@ mod tests {
         {
             let mut s = original.clone();
             
-            for i in 0..15 {
-              assert_eq!(scalar_mul_fr(s[i], original[i]), s[i]*original[i]);
-            }
+              assert_eq!(scalar_mul_fr(s, original), s*original);
+            
         }
     }
     
