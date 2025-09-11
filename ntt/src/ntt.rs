@@ -245,16 +245,22 @@ pub fn intt_nr(reverse_ordered_roots: &[Fr], input: &mut NTT<Fr>) {
 #[cfg(test)]
 mod tests {
     use {
-        super::{init_roots_reverse_ordered, intt_rn, ntt_nr, reverse_order, scalar_mul_fr},
-        crate::NTT,
-        ark_bn254::Fr,
-        ark_ff::BigInt,
-        proptest::prelude::*,
+        super::{init_roots_reverse_ordered, intt_rn, ntt_nr, reverse_order, scalar_mul_fr}, crate::NTT, ark_bn254::Fr, ark_ff::BigInt, block_multiplier::scalar_mul, proptest::prelude::*
     };
 
     prop_compose! {
         fn fr()(val in proptest::array::uniform4(0u64..)) -> Fr{
             Fr::new(BigInt(val))
+        }
+    }
+
+    #[test] {
+        fn same_mul () {
+            let num1 = Fr::from(3u32);
+            let num2 = Fr::from(5u32);
+            let prod1 = num1 * num2;
+            let prod2 = scalar_mul(num1, num2);
+            assert_eq!(prod1, prod2)
         }
     }
 
