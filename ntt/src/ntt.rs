@@ -140,7 +140,7 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
 
     let product = scalar_mul(left_raw, right_raw);
 
-    Fr::new(BigInt(product)) * r_inv
+    Fr::new_unchecked(BigInt(product))
 }
 
 
