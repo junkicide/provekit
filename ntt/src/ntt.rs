@@ -140,7 +140,7 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
     let left_raw: [u64; 4] = left.0.0;
     let right_raw: [u64; 4] = right.0.0;
 
-    let r_inv = block_multiplier::constants::U64_R_INV;
+    let r_inv = Fr::new(BigInt(constants::U64_R_INV));
 
     let product = scalar_mul(left_raw, right_raw);
 
@@ -256,7 +256,7 @@ mod tests {
 
     #[test] 
     fn same_mul () {
-        let r_inv = block_multiplier::constants::U64_R_INV;
+        let r_inv =Fr::new(BigInt(constants::U64_R_INV));
         let num1 = Fr::from(u32::MAX);
         let num2 = Fr::from(5u32);
         let prod1 = num1*num2;
