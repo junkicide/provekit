@@ -22,7 +22,7 @@ fn compare_butterfly(c: &mut Criterion) {
     }
 
 fn compare_ntt(c: &mut Criterion) {
-    let mut rng = rand::rng;
+    let mut rng = rand::rng();
     let two = 2usize;
     let pow: usize = rng.gen_range(10..=30);
     let vec_size: usize = two.pow(pow);
