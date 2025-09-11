@@ -123,7 +123,7 @@ fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) 
 // The Cooley-Tukey butterly operation
 // see Fig 3.1 in "Inside the FFT Blackbox"
 fn butterfly(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
-    let omega_times_odd = scalar_mul_fr(odd, omega);
+    let omega_times_odd = scalar_mul_fr(*odd, omega);
     
     (*even + omega_times_odd, *even - omega_times_odd)
 }
@@ -131,8 +131,8 @@ fn butterfly(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
 
 // uses the scalar multiplication operation in
 // block_multiplier to speed up multiplication between field elements
-fn scalar_mul_fr(left: &Fr, right: &Fr) -> Fr {
-    let left_raw: [u64; 4] = odd.0.0;
+fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
+    let left_raw: [u64; 4] = left.0.0;
     let right_raw: [u64; 4] = right.0.0;
 
     let product = scalar_mul(left_raw, right_raw);
