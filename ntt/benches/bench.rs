@@ -19,9 +19,10 @@ fn compare_butterfly(c: &mut Criterion) {
     group.bench_function("ark-ff", |b| b.iter(|| butterfly_old(even, odd, omega.clone())));
     group.bench_function("block-multiplier", |b| b.iter(|| butterfly(even, odd, omega.clone())));
     group.finish();
-    };
+    }
 
 fn compare_ntt(c: &mut Criterion) {
+    let mut rng = rand::rng;
     let two = 2usize;
     let pow: usize = rng.gen_range(10..=30);
     let vec_size: usize = two.pow(pow);
