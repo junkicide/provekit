@@ -140,7 +140,7 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
 
     let product = scalar_mul(left_raw, right_raw);
 
-    Fr::new(BigInt(scalar_mul(product, U64_R2)))
+    Fr::new(BigInt(product)) * r_inv
 }
 
 
