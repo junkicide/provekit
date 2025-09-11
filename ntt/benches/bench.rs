@@ -13,8 +13,8 @@ fn compare_butterfly(c: &mut Criterion) {
     let even1 = 
 
     let mut group = c.benchmark_group("ntt-butterfly");
-    group.bench_function("ark-ff", |b| b.iter(|| butterfly_old(black_box(&Fr::new(BigInt(u64_4_gen())), &Fr::new(BigInt(u64_4_gen)), Fr::new(BigInt(u64_4_gen))))));
-    group.bench_function("block-multiplier", |b| b.iter(|| butterfly_old(butterfly(black_box(&Fr::new(BigInt(u64_4_gen())), &Fr::new(BigInt(u64_4_gen)), Fr::new(BigInt(u64_4_gen)))))));
+    group.bench_function("ark-ff", |b| b.iter(|| butterfly_old(black_box(&Fr::new(BigInt(u64_4_gen()))), black_box(&Fr::new(BigInt(u64_4_gen))), black_box(Fr::new(BigInt(u64_4_gen))))));
+    group.bench_function("block-multiplier", |b| b.iter(|| butterfly(black_box(&Fr::new(BigInt(u64_4_gen()))), black_box(&Fr::new(BigInt(u64_4_gen))), black_box(Fr::new(BigInt(u64_4_gen))))));
     group.finish();
     };
 
