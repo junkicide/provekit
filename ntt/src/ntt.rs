@@ -210,13 +210,13 @@ fn dit_nr_cache_old(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [F
 
 // The Cooley-Tukey butterly operation
 // see Fig 3.1 in "Inside the FFT Blackbox"
-pub(crate) fn butterfly(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
+pub fn butterfly(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
     let omega_times_odd = scalar_mul_fr(omega, *odd);
     
     (*even + omega_times_odd, *even - omega_times_odd)
 }
 
-pub(crate) fn butterfly_old(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
+pub  fn butterfly_old(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
     let omega_times_odd = omega * *odd; 
     
     (*even + omega_times_odd, *even - omega_times_odd)
