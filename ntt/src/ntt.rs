@@ -262,7 +262,7 @@ mod tests {
 
             // Inverse NTT
             intt_rn(&roots, &mut s);
-            println!("original:{original}:, modified:{s}");
+            println!("original:{:?original}:, modified:{:?s}");
             prop_assert_eq!(original,s);
         }
     }
