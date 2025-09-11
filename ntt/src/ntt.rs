@@ -184,7 +184,7 @@ pub fn init_roots_reverse_ordered(len: Pow2OrZero) -> Vec<Fr> {
             for index in 0..n {
                 let rev = reverse_bits(index, n.trailing_zeros());
                 uninit[rev].write(omega_k);
-                omega_k = scalar_mul_fr(omega_k, root);
+                omega_k *=  root;
             }
 
             unsafe {
@@ -233,7 +233,7 @@ pub fn intt_nr(reverse_ordered_roots: &[Fr], input: &mut NTT<Fr>) {
             let factor = Fr::ONE / Fr::from(n as u64);
 
             for i in input.0.iter_mut() {
-                *i = scalar_mul_fr(*i,  factor);
+                *i *= factor;
             }
         }
     }
