@@ -142,7 +142,7 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
 
     let product = scalar_mul(left_raw, right_raw);
 
-    Fr::from(BigInt::new(product))
+    Fr::new(BigInt(product))
 }
 
 /// Bit reverses val for a given bit size
@@ -233,7 +233,7 @@ pub fn intt_nr(reverse_ordered_roots: &[Fr], input: &mut NTT<Fr>) {
             let factor = Fr::ONE / Fr::from(n as u64);
 
             for i in input.0.iter_mut() {
-                *i *= factor;
+                *i = scalar_mul_fr(*i, factor);
             }
         }
     }
