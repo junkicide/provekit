@@ -37,8 +37,8 @@ fn compare_ntt(c: &mut Criterion) {
 
     
     let mut group = c.benchmark_group("ntt-nr");
-    group.bench_function("ark-ff",           |b| b.iter(|| ntt_nr(black_box(roots),black_box(&mut values))));
-    group.bench_function("block-multiplier", |b| b.iter(|| ntt_nr_old(black_box(roots), black_box(&mut values))));
+    group.bench_function("ark-ff",           |b| b.iter(|| ntt_nr(black_box(&roots[..]),black_box(&mut values))));
+    group.bench_function("block-multiplier", |b| b.iter(|| ntt_nr_old(black_box(&roots[..]), black_box(&mut values))));
     group.finish();
 }
 
