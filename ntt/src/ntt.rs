@@ -1,12 +1,8 @@
 use {
-    crate::{Pow2OrZero, NTT},
-    block_multiplier::scalar_mul,
-    ark_bn254::Fr,
-    ark_ff::{BigInt, FftField, Field},
-    rayon::{
+    crate::{Pow2OrZero, NTT}, ark_bn254::Fr, ark_ff::{BigInt, FftField, Field}, block_multiplier::{constants::U64_R_INV, scalar_mul}, rayon::{
         iter::{IndexedParallelIterator, IntoParallelRefMutIterator, ParallelIterator},
         slice::ParallelSliceMut,
-    },
+    }
 };
 
 // Taken from utils in noir-r1cs crate
@@ -140,7 +136,7 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
     let left_raw: [u64; 4] = left.0.0;
     let right_raw: [u64; 4] = right.0.0;
 
-    let r_inv = Fr::new(BigInt(constants::U64_R_INV));
+    let r_inv = Fr::new(BigInt(U64_R_INV);
 
     let product = scalar_mul(left_raw, right_raw);
 
