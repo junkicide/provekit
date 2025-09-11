@@ -1,5 +1,5 @@
 use {
-    crate::{Pow2OrZero, NTT}, ark_bn254::Fr, ark_ff::{BigInt, FftField, Field}, block_multiplier::{constants::U64_R_INV, scalar_mul}, rayon::{
+    crate::{Pow2OrZero, NTT}, ark_bn254::Fr, ark_ff::{BigInt, FftField, Field}, block_multiplier::{constants::{U64_R2, U64_R_INV}, scalar_mul}, rayon::{
         iter::{IndexedParallelIterator, IntoParallelRefMutIterator, ParallelIterator},
         slice::ParallelSliceMut,
     }
@@ -140,7 +140,7 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
 
     let product = scalar_mul(left_raw, right_raw);
 
-    Fr::new(BigInt(scalar_mul(product, U64_R_INV)))
+    Fr::new(BigInt(scalar_mul(product, U64_R2)))
 }
 
 
