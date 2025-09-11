@@ -255,13 +255,14 @@ mod tests {
     }
 
     #[test] 
-        fn same_mul () {
+    fn same_mul () {
+         let r_inv = Fr::new(BigInt(block_multiplier::constants::U64_R_INV));
             let num1 = Fr::from(u32::MAX);
             let num2 = Fr::from(5u32);
             let (prod1_0, prod1_1) = (num1 * num2, num1*num2);
-            let (prod2_0, prod2_1) = simd_mul(num1.0.0, num2.0.0, num1.0.0, num2.0.0  );
-            assert_eq!(Fr::new(BigInt(prod1_0)), Fr::new(BigInt(prod2_0)));
-            assert_eq!(Fr::new(BigInt(prod1_1)), Fr::new(BigInt(prod2_1)));
+            let (prod2_0, prod2_1) = scalar_mul(num1.0.0, num2.0.0, num1.0.0, num2.0.0  );
+            assert_eq!(prod1_0, Fr::new(BigInt(prod2_0)) * r_inv );
+            assert_eq!(prod1_1, Fr::new(BigInt(prod2_1))* r_inv );
         }
     
 
