@@ -254,7 +254,7 @@ mod tests {
         }
     }
 
-    #[test] {
+    #[test] 
         fn same_mul () {
             let num1 = Fr::from(3u32);
             let num2 = Fr::from(5u32);
@@ -262,7 +262,7 @@ mod tests {
             let prod2 = scalar_mul(num1, num2);
             assert_eq!(prod1, prod2)
         }
-    }
+    
 
     proptest! {
         #[test]
