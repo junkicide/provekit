@@ -254,7 +254,7 @@ mod tests {
     fn same_mul () {
         let r_inv =Fr::new(BigInt(U64_R_INV));
         let max = Fr::from(u64::MAX);
-        let num1 = Fr::from(BigInt(scalar_mul(max.0.0, U64_R2);
+        let num1 = Fr::from(BigInt(scalar_mul(max.0.0, U64_R2)));
         let num2 = Fr::from(5u32);
         let prod1 = num1*num2;
         let prod2 = scalar_mul(num1.0.0, num2.0.0);
