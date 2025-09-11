@@ -140,10 +140,13 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
     let left_raw: [u64; 4] = left.0.0;
     let right_raw: [u64; 4] = right.0.0;
 
+    // all size logic here
+
     let product = scalar_mul(left_raw, right_raw);
 
     Fr::new(BigInt(product))
 }
+
 
 /// Bit reverses val for a given bit size
 ///
@@ -242,7 +245,7 @@ pub fn intt_nr(reverse_ordered_roots: &[Fr], input: &mut NTT<Fr>) {
 #[cfg(test)]
 mod tests {
     use {
-        super::{init_roots_reverse_ordered, intt_rn, ntt_nr, reverse_order},
+        super::{init_roots_reverse_ordered, intt_rn, ntt_nr, reverse_order, scalar_mul_fr},
         crate::NTT,
         ark_bn254::Fr,
         ark_ff::BigInt,
@@ -267,10 +270,19 @@ mod tests {
 
             // Inverse NTT
             intt_rn(&roots, &mut s);
-            println!("original:{:?}:, modified:{:?}", original, s);
             prop_assert_eq!(original,s);
         }
     }
+
+     #[test]
+        fn test_muls(original in crate::proptest::ntt(fr(), 0..15))
+        {
+            let mut s = original.clone();
+            
+            for i in 0..15 {
+              assert_eq!(scalar_mul_fr(s[i], original[i]), s[i]*original[i]);
+            }
+        }
 
     #[test]
     // The roundtrip test doesn't test size 0.
