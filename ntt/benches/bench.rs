@@ -1,6 +1,6 @@
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
 use rand::Rng;
-use crate::ntt::{butterfly, butterfly_old, ntt_nr, ntt_nr_old, init_roots_reverse_ordered};
+use ntt::ntt::{butterfly, butterfly_old, ntt_nr, ntt_nr_old, init_roots_reverse_ordered};
 
 fn u64_4_gen() {
     let mut rng = rand::rng();
@@ -22,8 +22,8 @@ fn compare_ntt(c: &mut Criterion) {
     let roots = init_roots_reverse_ordered(v.len());
     let two = 2u128;
     let pow = rng.gen_range(10..=30);
-    let vec_size = two.pow(pow);
-    let mut v = [[0u64;4]; vec_size];
+    let vec_size: usize = two.pow(pow);
+    let mut v = Vec::with_capacity(vec_size);
     for x in v.iter_mut() {
     *x = u64_4_gen();
     }
