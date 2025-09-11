@@ -274,18 +274,16 @@ mod tests {
         }
     }
 
-    proptest!{
-        
     #[test]
-        fn test_muls(original in crate::proptest::ntt(fr(), 0..15))
-        {
-            let mut s = original.clone();
-            
-              assert_eq!(scalar_mul_fr(s, original), s*original);
-            
-        }
+    fn test_mul_field() {
+        proptest!(|(l in safe_bn254_montgomery_input(), r in safe_bn254_montgomery_input())| {
+            let fe = l*r;
+            let r = scalar_mul(l, r);
+            let fr = Fr::new(BigInt(r));
+            assert_eq!(fr, fe);
+        })
     }
-    
+
     #[test]
     // The roundtrip test doesn't test size 0.
     fn ntt_empty() {
