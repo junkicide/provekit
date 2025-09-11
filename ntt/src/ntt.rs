@@ -140,7 +140,7 @@ fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
 
     let product = scalar_mul(left_raw, right_raw);
 
-    Fr::new_unchecked(BigInt(product))
+    Fr::new(BigInt(product)) * r_inv
 }
 
 
@@ -252,12 +252,14 @@ mod tests {
 
     #[test] 
     fn same_mul() {
+        
+        let r =Fr::new(BigInt(U64_R));
         let r_inv =Fr::new(BigInt(U64_R_INV));
         let num1 = Fr::from(u32::MAX);
         let num2 = Fr::from(5u32);
         let prod1 = num1*num2;
         let prod2 = scalar_mul(num1.0.0, num2.0.0);
-        assert_eq!(prod1, Fr::new(BigInt(prod2)) * r_inv);
+        assert_eq!(prod1, Fr::new_unchecked(BigInt(prod2)) * r);
     }
     
 
