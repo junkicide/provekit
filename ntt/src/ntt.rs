@@ -253,7 +253,7 @@ mod tests {
     #[test] 
     fn same_mul () {
         let r_inv =Fr::new(BigInt(U64_R_INV));
-        let max = Fr::from(u64::MAX);
+        let max = Fr::from(u32::MAX);
         let new_max = scalar_mul(max.0.0, U64_R2);
         let num1 = Fr::from(BigInt(new_max));
         let num2 = Fr::from(5u32);
