@@ -1,7 +1,8 @@
 use {
     crate::{Pow2OrZero, NTT},
+    block_multiplier::scalar_mul,
     ark_bn254::Fr,
-    ark_ff::{FftField, Field},
+    ark_ff::{BigInt, FftField, Field},
     rayon::{
         iter::{IndexedParallelIterator, IntoParallelRefMutIterator, ParallelIterator},
         slice::ParallelSliceMut,
@@ -60,8 +61,8 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.par_iter_mut().zip(odds).for_each(|(even, odd)| {
-                        (*even, *odd) = (*even + omega * *odd, *even - omega * *odd)
-                    });
+                     (*even, *odd) = butterfly(even, odd, omega)
+                        });
                 });
             pairs_in_group /= 2;
             num_of_groups *= 2;
@@ -79,7 +80,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                        (*even, *odd) = (*even + omega * *odd, *even - omega * *odd)
+                     (*even, *odd) = butterfly(even, odd, omega)    
                     });
                 });
             pairs_in_group /= 2;
@@ -95,6 +96,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
         });
 }
 
+
 fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) {
     let n = input.len();
     debug_assert!(n.is_power_of_two());
@@ -109,12 +111,33 @@ fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) 
             let omega = reverse_ordered_roots[twiddle];
             let (evens, odds) = group.split_at_mut(pairs_in_group);
             evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                (*even, *odd) = (*even + omega * *odd, *even - omega * *odd)
+                (*even, *odd) = butterfly(even, odd, omega)
             });
         }
         pairs_in_group /= 2;
         num_of_groups *= 2;
     }
+}
+
+
+// The Cooley-Tukey butterly operation
+// see Fig 3.1 in "Inside the FFT Blackbox"
+fn butterfly(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
+    let omega_times_odd = scalar_mul_fr(odd, omega);
+    
+    (*even + omega_times_odd, *even - omega_times_odd)
+}
+
+
+// uses the scalar multiplication operation in
+// block_multiplier to speed up multiplication between field elements
+fn scalar_mul_fr(left: &Fr, right: &Fr) -> Fr {
+    let left_raw: [u64; 4] = odd.0.0;
+    let right_raw: [u64; 4] = right.0.0;
+
+    let product = scalar_mul(left_raw, right_raw);
+
+    Fr::from(BigInt::new(product))
 }
 
 /// Bit reverses val for a given bit size
@@ -156,7 +179,7 @@ pub fn init_roots_reverse_ordered(len: Pow2OrZero) -> Vec<Fr> {
             for index in 0..n {
                 let rev = reverse_bits(index, n.trailing_zeros());
                 uninit[rev].write(omega_k);
-                omega_k *= root;
+                omega_k = scalar_mul_fr(omega_k, root);
             }
 
             unsafe {
@@ -205,7 +228,7 @@ pub fn intt_nr(reverse_ordered_roots: &[Fr], input: &mut NTT<Fr>) {
             let factor = Fr::ONE / Fr::from(n as u64);
 
             for i in input.0.iter_mut() {
-                *i *= factor;
+                *i = scalar_mul_fr(*i,  factor);
             }
         }
     }

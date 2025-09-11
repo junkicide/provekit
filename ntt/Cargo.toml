@@ -12,6 +12,7 @@ repository.workspace = true
 ark-bn254.workspace = true
 rayon.workspace = true
 ark-ff.workspace = true
+block-multiplier.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
