@@ -274,7 +274,9 @@ mod tests {
         }
     }
 
-     #[test]
+    proptest!{
+        
+    #[test]
         fn test_muls(original in crate::proptest::ntt(fr(), 0..15))
         {
             let mut s = original.clone();
@@ -283,7 +285,8 @@ mod tests {
               assert_eq!(scalar_mul_fr(s[i], original[i]), s[i]*original[i]);
             }
         }
-
+    }
+    
     #[test]
     // The roundtrip test doesn't test size 0.
     fn ntt_empty() {
