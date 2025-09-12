@@ -5,7 +5,7 @@ use {
     }
 };
 
-const R_INV = Fr::new(BigInt(U64_R_INV));
+const R_INV : Fr = Fr::new(BigInt(U64_R_INV));
 
 // Taken from utils in noir-r1cs crate
 /// Target single-thread workload size for `T`.
