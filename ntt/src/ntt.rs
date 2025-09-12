@@ -5,6 +5,8 @@ use {
     }
 };
 
+const R_INV = Fr::new(BigInt(U64_R_INV));
+
 // Taken from utils in noir-r1cs crate
 /// Target single-thread workload size for `T`.
 /// Should ideally be a multiple of a cache line (64 bytes)
@@ -225,10 +227,9 @@ pub  fn butterfly_old(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
 // uses the scalar multiplication operation in
 // block_multiplier to speed up multiplication between field elements
 pub(crate) fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
-    let r_inv = Fr::new(BigInt(U64_R_INV));
     let product = scalar_mul(left.0.0, right.0.0);
     
-    Fr::new(BigInt(product)) * r_inv 
+    Fr::new(BigInt(product)) * R_INV 
 }
 
 
