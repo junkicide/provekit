@@ -229,7 +229,7 @@ pub(crate) fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
     let product = scalar_mul(left.0.0, right.0.0);
     let corrected = scalar_mul(product, U64_R);
 
-    Fr::new_unchecked(BigInt(product)) 
+    Fr::new_unchecked(BigInt(corrected)) 
 }
 
 
