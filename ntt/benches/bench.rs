@@ -23,9 +23,8 @@ fn compare_butterfly(c: &mut Criterion) {
 
 fn compare_ntt(c: &mut Criterion) {
     let mut rng = rand::rng();
-    let two = 2usize;
     let pow: usize = rng.random_range(4..=30);
-    let vec_size: usize = two.pow(pow.try_into().unwrap());
+    let vec_size: usize = 1 << pow;
     
     let mut v = Vec::with_capacity(vec_size);
     for x in v.iter_mut() {
