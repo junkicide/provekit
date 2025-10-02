@@ -1,12 +1,11 @@
 use {
-    crate::{Pow2OrZero, NTT},
-    ark_bn254::Fr,
-    ark_ff::{FftField, Field},
-    rayon::{
+    crate::{Pow2OrZero, NTT}, ark_bn254::Fr, ark_ff::{BigInt, FftField, Field}, block_multiplier::{constants::{U64_R, U64_R2, U64_R_INV}, scalar_mul}, rayon::{
         iter::{IndexedParallelIterator, IntoParallelRefMutIterator, ParallelIterator},
         slice::ParallelSliceMut,
-    },
+    }
 };
+
+const R_INV : Fr = Fr::new(BigInt(U64_R_INV));
 
 // Taken from utils in noir-r1cs crate
 /// Target single-thread workload size for `T`.
@@ -60,8 +59,8 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.par_iter_mut().zip(odds).for_each(|(even, odd)| {
-                        (*even, *odd) = (*even + omega * *odd, *even - omega * *odd)
-                    });
+                     (*even, *odd) = butterfly(even, odd, omega)
+                        });
                 });
             pairs_in_group /= 2;
             num_of_groups *= 2;
@@ -79,7 +78,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
                     let (evens, odds) = group.split_at_mut(pairs_in_group);
 
                     evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                        (*even, *odd) = (*even + omega * *odd, *even - omega * *odd)
+                     (*even, *odd) = butterfly(even, odd, omega)    
                     });
                 });
             pairs_in_group /= 2;
@@ -95,6 +94,7 @@ pub fn ntt_nr(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
         });
 }
 
+
 fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) {
     let n = input.len();
     debug_assert!(n.is_power_of_two());
@@ -109,13 +109,129 @@ fn dit_nr_cache(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) 
             let omega = reverse_ordered_roots[twiddle];
             let (evens, odds) = group.split_at_mut(pairs_in_group);
             evens.iter_mut().zip(odds).for_each(|(even, odd)| {
-                (*even, *odd) = (*even + omega * *odd, *even - omega * *odd)
+                (*even, *odd) = butterfly(even, odd, omega)
             });
         }
         pairs_in_group /= 2;
         num_of_groups *= 2;
     }
 }
+
+// old implementations that use ark-ff multiplication
+pub fn ntt_nr_old(reversed_ordered_roots: &[Fr], values: &mut NTT<Fr>) {
+    // Reversed ordered roots idea from "Inside the FFT blackbox"
+    // Implementation is a DIT NR algorithm
+
+    let input = &mut values.0;
+
+    let n = input.len();
+
+    if n <= 1 {
+        return;
+    }
+
+    // Each unique twiddle factor within a stage is a group.
+    let mut pairs_in_group = n / 2;
+    let mut num_of_groups = 1;
+
+    // For small NTTs go directly to the NTT optimized for cache size
+    if n > workload_size::<Fr>() {
+        // The two loops could be merged together, but in microbenchmarks this split
+        // performs 5% better than nesting par_iter_mut inside par_chunks_exact
+        // over the ranges 2ˆ20 to 2ˆ24.
+
+        // Parallelizing over the groups is most effective but in the beginning there
+        // aren't enough groups to occupy all threads.
+        while num_of_groups < 32 {
+            input
+                .chunks_exact_mut(2 * pairs_in_group)
+                .enumerate()
+                .for_each(|(k, group)| {
+                    let omega = reversed_ordered_roots[k];
+                    let (evens, odds) = group.split_at_mut(pairs_in_group);
+
+                    evens.par_iter_mut().zip(odds).for_each(|(even, odd)| {
+                     (*even, *odd) = butterfly_old(even, odd, omega)
+                        });
+                });
+            pairs_in_group /= 2;
+            num_of_groups *= 2;
+        }
+
+        // Once the active set (2*pairs_in_group) reaches workload size switch to
+        // cache-optimized NTT invariant: num_of_groups * pairs_of_groups = n
+        // -> num_of_group / (workload_size / 2)
+        while num_of_groups < n / (workload_size::<Fr>() / 2) {
+            input
+                .par_chunks_exact_mut(2 * pairs_in_group)
+                .enumerate()
+                .for_each(|(k, group)| {
+                    let omega = reversed_ordered_roots[k];
+                    let (evens, odds) = group.split_at_mut(pairs_in_group);
+
+                    evens.iter_mut().zip(odds).for_each(|(even, odd)| {
+                     (*even, *odd) = butterfly_old(even, odd, omega)    
+                    });
+                });
+            pairs_in_group /= 2;
+            num_of_groups *= 2;
+        }
+    }
+
+    input
+        .par_chunks_exact_mut(2 * pairs_in_group)
+        .enumerate()
+        .for_each(|(k, group)| {
+            dit_nr_cache(reversed_ordered_roots, k, group);
+        });
+}
+
+
+fn dit_nr_cache_old(reverse_ordered_roots: &[Fr], segment: usize, input: &mut [Fr]) {
+    let n = input.len();
+    debug_assert!(n.is_power_of_two());
+
+    let mut pairs_in_group = n / 2;
+    let mut num_of_groups = 1;
+
+    while num_of_groups < n {
+        let twiddle_base = segment * num_of_groups;
+        for (k, group) in input.chunks_exact_mut(2 * pairs_in_group).enumerate() {
+            let twiddle = twiddle_base + k;
+            let omega = reverse_ordered_roots[twiddle];
+            let (evens, odds) = group.split_at_mut(pairs_in_group);
+            evens.iter_mut().zip(odds).for_each(|(even, odd)| {
+                (*even, *odd) = butterfly_old(even, odd, omega)
+            });
+        }
+        pairs_in_group /= 2;
+        num_of_groups *= 2;
+    }
+}
+
+
+// The Cooley-Tukey butterly operation
+// see Fig 3.1 in "Inside the FFT Blackbox"
+pub fn butterfly(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
+    let omega_times_odd = scalar_mul_fr(omega, *odd);
+    
+    (*even + omega_times_odd, *even - omega_times_odd)
+}
+
+pub  fn butterfly_old(even: &Fr, odd: &Fr, omega: Fr) -> (Fr, Fr) {
+    let omega_times_odd = omega * *odd; 
+    
+    (*even + omega_times_odd, *even - omega_times_odd)
+}
+
+// uses the scalar multiplication operation in
+// block_multiplier to speed up multiplication between field elements
+pub(crate) fn scalar_mul_fr(left: Fr, right: Fr) -> Fr {
+    let product = scalar_mul(left.0.0, right.0.0);
+    
+    Fr::new(BigInt(product)) * R_INV 
+}
+
 
 /// Bit reverses val for a given bit size
 ///
@@ -156,7 +272,7 @@ pub fn init_roots_reverse_ordered(len: Pow2OrZero) -> Vec<Fr> {
             for index in 0..n {
                 let rev = reverse_bits(index, n.trailing_zeros());
                 uninit[rev].write(omega_k);
-                omega_k *= root;
+                omega_k *=  root;
             }
 
             unsafe {
@@ -214,11 +330,7 @@ pub fn intt_nr(reverse_ordered_roots: &[Fr], input: &mut NTT<Fr>) {
 #[cfg(test)]
 mod tests {
     use {
-        super::{init_roots_reverse_ordered, intt_rn, ntt_nr, reverse_order},
-        crate::NTT,
-        ark_bn254::Fr,
-        ark_ff::BigInt,
-        proptest::prelude::*,
+        super::{init_roots_reverse_ordered, intt_rn, ntt_nr, reverse_order, scalar_mul_fr}, crate::NTT, ark_bn254::Fr, ark_ff::BigInt, block_multiplier::{constants::{U64_R, U64_R2, U64_R_INV}, scalar_mul, simd_mul}, proptest::prelude::*, std::u32
     };
 
     prop_compose! {
@@ -226,6 +338,18 @@ mod tests {
             Fr::new(BigInt(val))
         }
     }
+
+    #[test] 
+    fn same_mul() {
+
+        let r_inv =Fr::new(BigInt(U64_R_INV));
+        let num1 = Fr::from(u32::MAX);
+        let num2 = Fr::from(5u32);
+        let prod1 = num1*num2;
+        let prod2 = scalar_mul(num1.0.0, num2.0.0);
+        assert_eq!(prod1, Fr::new(BigInt(prod2)) * r_inv);
+    }
+    
 
     proptest! {
         #[test]
@@ -239,7 +363,6 @@ mod tests {
 
             // Inverse NTT
             intt_rn(&roots, &mut s);
-
             prop_assert_eq!(original,s);
         }
     }

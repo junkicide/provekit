@@ -12,9 +12,16 @@ repository.workspace = true
 ark-bn254.workspace = true
 rayon.workspace = true
 ark-ff.workspace = true
+block-multiplier.workspace = true
+criterion = "0.7.0"
+rand.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "bench"
+harness = false
